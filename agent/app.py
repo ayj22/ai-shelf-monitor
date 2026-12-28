@@ -15,7 +15,7 @@ from agent.common import DataError  # noqa: E402
 
 st.set_page_config(page_title=core.NAME, page_icon="🔎", layout="wide")
 ui.load_env()
-look.hero("AI Shelf Monitor", "What shoppers are being told about your products, and where it is wrong.")
+look.hero("Brand AI Shelf Monitor", "What shoppers are being told about your products, and where it is wrong.")
 frame = ui.data(st.cache_data(core.generate))
 try:
     result = st.cache_data(core.run)(frame)

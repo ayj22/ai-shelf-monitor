@@ -8,7 +8,7 @@ import pandas as pd
 
 from agent.common import require
 
-NAME = "AI Shelf Monitor"
+NAME = "Brand AI Shelf Monitor"
 OWN_BRAND = "Northgate"
 COLUMNS = ("answer_id", "question", "answer")
 CATALOG = pd.DataFrame([

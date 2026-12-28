@@ -1,10 +1,10 @@
-# AI Shelf Monitor
+# Brand AI Shelf Monitor
 
 **What are AI assistants telling shoppers about your products, and where is it wrong?**
 
 A personal project on generated data. It uses no employer's data or code.
 
-![AI Shelf Monitor: the decision page](docs/overview.png)
+![Brand AI Shelf Monitor: the decision page](docs/overview.png)
 
 ## Who it is for
 
@@ -27,7 +27,7 @@ flowchart LR
 3. **Read the answers that got it wrong** highlights the sentence and states the correct fact.
 4. Decide on the **Decide** tab, or download every wrong claim.
 
-![AI Shelf Monitor: the data behind it](docs/detail.png)
+![Brand AI Shelf Monitor: the data behind it](docs/detail.png)
 
 ## The decision page
 
