@@ -2,6 +2,10 @@
 
 **What are AI assistants telling shoppers about your products, and where is it wrong?**
 
+**Business problem:** Shoppers ask AI assistants about products, and the answers can state wrong prices or features.
+
+**Method:** **AI search visibility monitoring (generative engine optimization, GEO)**: share of answers by brand, and a fact check of product claims against the catalogue.
+
 A personal project on generated data. It uses no employer's data or code.
 
 ![Brand AI Shelf Monitor: the decision page](docs/overview.png)
