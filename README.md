@@ -4,7 +4,7 @@
 
 A personal project on generated data. It uses no employer's data or code.
 
-![AI Shelf Monitor: main screen](docs/overview.png)
+![AI Shelf Monitor: the decision page](docs/overview.png)
 
 ## Who it is for
 
@@ -17,7 +17,7 @@ flowchart LR
     N0["Collected answers"] --> N1["Find products and claims"]
     N1["Find products and claims"] --> N2["Check against the catalogue"]
     N2["Check against the catalogue"] --> N3["Share of answers and mistakes"]
-    N3["Share of answers and mistakes"] --> N4["A person approves the correction"]
+    N3["Share of answers and mistakes"] --> N4["A person decides on the correction"]
 ```
 
 ## Using the screen
@@ -25,9 +25,21 @@ flowchart LR
 1. **Share of answers** shows how often each brand is mentioned and named first.
 2. **Report cards** count wrong prices and waterproof claims for each of your products.
 3. **Read the answers that got it wrong** highlights the sentence and states the correct fact.
-4. Approve the correction, or download every wrong claim.
+4. Decide on the **Decide** tab, or download every wrong claim.
 
-![AI Shelf Monitor: more of the screen](docs/detail.png)
+![AI Shelf Monitor: the data behind it](docs/detail.png)
+
+## The decision page
+
+One page answers how to correct what assistants say. It shows:
+
+- the suggestion, its likely range, the strongest reason not to follow it, and what would change the answer
+- every choice against changing nothing, tried on the same 2,000 possible futures, including any choice a rule blocks and what that rule costs
+- each input with its source and strength. Move a slider, or enter a test result, and the page recalculates
+- which test is worth its cost before you commit
+- your decision, kept with its forecast, so you can enter the real result later and see how good the forecasts are
+
+The share of wrong answers is counted from the checked answers. Costs and other inputs marked **Weak** are starting assumptions in `decision.py`. Replace them with yours before using a result.
 
 ## Results
 
@@ -79,7 +91,9 @@ Upload a CSV in the sidebar.
 |---|---|
 | `agent/core.py` | The method, the data generator and the evaluation |
 | `agent/app.py` | The screen |
-| `agent/common.py` | Data checks, decision log, brief and its number check |
+| `agent/decision.py` | The choices, inputs, rules and assumed costs of this decision |
+| `agent/decide.py`, `agent/board.py` | The decision engine and the page that draws it |
+| `agent/common.py` | Data checks, brief and its number check |
 | `agent/llm.py` | OpenAI API client |
 | `tests/` | Method, input and app tests |
 
@@ -89,4 +103,5 @@ Upload a CSV in the sidebar.
 - The catalogue is an invented one in `agent/core.py`. Replace it with your own, and set your brand name there.
 - Unusual wording is missed. No effect on sales is measured.
 - The written brief is checked so that every number appears in the computed facts. The check cannot tell whether a correct number sits in the right sentence.
-- The decision log is a local file with no sign-in. Nothing is sent to any other system.
+- Decisions are kept in a local file with no sign-in. On the hosted copy they stay in your own visit. Nothing is sent to any other system.
+- A forecast is only as good as its weakest input. The decision page shows which one that is.

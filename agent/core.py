@@ -88,8 +88,7 @@ def run(frame: pd.DataFrame) -> dict:
              f"{share['named_first']:.0%}", f"{len(ours):,} wrong claims about {OWN_BRAND} products"]
     facts += [f"{product}: wrong {field} in {count:,} answers; check the product page and feeds"
               for (product, field), count in fixes.items()]
-    item = f"Correct {fixes.index[0][1]} information for {fixes.index[0][0]}" if len(fixes) else "No correction needed"
-    return {"table": table, "errors": wrong, "facts": facts, "item": item}
+    return {"table": table, "errors": wrong, "facts": facts}
 
 
 def evaluate(seeds) -> list[tuple[str, str]]:
