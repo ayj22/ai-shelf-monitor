@@ -10,12 +10,14 @@ import altair as alt  # noqa: E402
 import pandas as pd  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from agent import board, core, decision, look, ui  # noqa: E402
+from agent import board, chat, core, decision, look, ui  # noqa: E402
 from agent.common import DataError  # noqa: E402
+from agent.notes import NOTES, PROBLEM, tip  # noqa: E402
 
 st.set_page_config(page_title=core.NAME, page_icon="🔎", layout="wide")
 ui.load_env()
-look.hero("Brand AI Shelf Monitor", "What shoppers are being told about your products, and where it is wrong.")
+look.hero("Brand AI Shelf Monitor", "What shoppers are being told about your products, and where it is wrong.", PROBLEM)
+scout = st.container()
 frame = ui.data(st.cache_data(core.generate))
 try:
     result = st.cache_data(core.run)(frame)
@@ -28,12 +30,12 @@ ours = core.CATALOG[core.CATALOG["brand"] == core.OWN_BRAND]
 
 decide_tab, explore_tab = st.tabs(["Decide", "Explore the data"])
 with decide_tab:
-    board.board(decision.build(result, len(frame)))
+    solved = board.board(decision.build(result, len(frame)))
 
 with explore_tab:
     left, right = st.columns([2, 3])
     with left:
-        st.subheader("Share of answers")
+        st.subheader("Share of answers", help=tip("Share of answers"))
         shares = table.melt("brand", var_name="measure", value_name="share").replace(
             {"in_answers": "Mentioned", "named_first": "Named first"})
         bars = alt.Chart(shares).encode(y=alt.Y("brand:N", title=None, sort=list(table["brand"])),
@@ -45,18 +47,21 @@ with explore_tab:
             + bars.mark_text(align="left", dx=4, color="#140e0c").encode(text=alt.Text("share:Q", format=".0%"))
         ).properties(height=260), width="stretch")
     with right:
-        st.subheader("Your product report cards")
+        st.subheader("Your product report cards", help=tip("Your product report cards"))
+        figures = {}
         for column, item in zip(st.columns(len(ours)), ours.itertuples()):
             mentions = int(frame["answer"].str.contains(item.product, case=False, regex=False).sum())
             wrong = errors[errors["product"] == item.product]
             card = column.container(border=True)
             card.markdown(f"**{item.product}**")
             card.caption(ui.md(f"${item.price} · {'waterproof' if item.waterproof else 'not waterproof'}"))
-            card.metric("Answers mentioning it", f"{mentions:,}")
-            card.metric("Wrong price", f"{(wrong['field'] == 'price').sum():,}")
-            card.metric("Wrong waterproof claim", f"{(wrong['field'] == 'waterproof').sum():,}")
+            counts = {"Answers mentioning it": mentions, "Wrong price": (wrong["field"] == "price").sum(),
+                      "Wrong waterproof claim": (wrong["field"] == "waterproof").sum()}
+            for label, count in counts.items():
+                card.metric(label, f"{count:,}", help=tip(label))
+                figures[f"{item.product}: {label}"] = f"{count:,}"
 
-    st.subheader("Read the answers that got it wrong")
+    st.subheader("Read the answers that got it wrong", help=tip("Read the answers that got it wrong"))
     flagged = errors[errors["product"].isin(ours["product"])]
     if flagged.empty:
         st.success("No wrong claim found about your products.")
@@ -78,9 +83,12 @@ with explore_tab:
     st.divider()
     left, right = st.columns(2)
     with left:
-        st.subheader("Brief")
+        st.subheader("Brief", help=tip("Brief"))
         ui.brief(result)
     with right:
-        st.subheader("Corrections to make")
+        st.subheader("Corrections to make", help=tip("Corrections to make"))
         st.caption("Every wrong claim found, about any brand, with what the catalogue says.")
         st.download_button("Download every wrong claim", ui.csv(errors), "wrong_claims.csv")
+
+with scout:
+    chat.render(solved, NOTES, figures, PROBLEM, result["facts"], ui.connect())
